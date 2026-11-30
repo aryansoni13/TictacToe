@@ -9,7 +9,7 @@ service cloud.firestore {
 
     // A room is a game between two signed-in players. `uids` lists who is in it.
     // A room starts with no game (game == null) and the players choose one inside it.
-    // Turn games (ttt, memory, photo) alternate moves. Race games (sudoku) let both players solve at once.
+    // Turn games (ttt, memory, photo, chess) alternate moves. Race games (sudoku) let both players solve at once.
     match /rooms/{code} {
       allow get: if request.auth != null;                         // anyone signed in can look a room up by its code
       allow list: if request.auth != null && request.auth.uid in resource.data.uids;  // but can only list their own
@@ -38,7 +38,7 @@ service cloud.firestore {
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['invite'])
           && (request.resource.data.invite == null
               || (request.resource.data.invite.by.uid == request.auth.uid
-                  && request.resource.data.invite.game in ['ttt', 'photo', 'memory', 'sudoku'])))
+                  && request.resource.data.invite.game in ['ttt', 'photo', 'memory', 'sudoku', 'chess'])))
         ||
         // accept the OTHER player's invite: this is the only way a game starts or is switched, so nobody can
         // force a game on the other. Only the game and its fresh state change, never the seats or the score.
@@ -57,7 +57,7 @@ service cloud.firestore {
           && request.resource.data.winner == null
           && request.resource.data.startedBy.uid == request.auth.uid
           && request.resource.data.diff(resource.data).affectedKeys()
-               .hasOnly(['game', 'invite', 'startedBy', 'state', 'round', 'turn', 'starter', 'over', 'winner', 'progX', 'progO']))
+               .hasOnly(['game', 'invite', 'startedBy', 'state', 'round', 'turn', 'starter', 'over', 'winner', 'progX', 'progO', 'drawOffer']))
         ||
         // inside a full room with a game running: who is in it, and which game, never change
         (request.auth.uid in resource.data.uids
@@ -76,8 +76,29 @@ service cloud.firestore {
                 && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['state']))
               ||
               // turn games: only the player whose turn it is may change the room
-              (resource.data.game in ['ttt', 'memory', 'photo']
+              (resource.data.game in ['ttt', 'memory', 'photo', 'chess']
                 && request.auth.uid == resource.data.players[resource.data.turn].uid)
+              ||
+              // chess: either player may resign at any time, which only ends the game as a win for the other player
+              (resource.data.game == 'chess'
+                && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['over', 'winner', 'score', 'drawOffer'])
+                && request.resource.data.over == true
+                && request.resource.data.winner in ['X', 'O']
+                && request.resource.data.winner != mySeat(resource.data))
+              ||
+              // chess draw offers, at any time: offer one (or take yours back), or turn down theirs
+              (resource.data.game == 'chess'
+                && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['drawOffer'])
+                && (request.resource.data.drawOffer == mySeat(resource.data) || request.resource.data.drawOffer == null))
+              ||
+              // accept the OTHER player's draw offer: the game ends as a draw
+              (resource.data.game == 'chess'
+                && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['drawOffer', 'over', 'winner', 'score'])
+                && resource.data.get('drawOffer', null) != null
+                && resource.data.drawOffer != mySeat(resource.data)
+                && request.resource.data.drawOffer == null
+                && request.resource.data.over == true
+                && request.resource.data.winner == 'draw')
               ||
               // race games: you may only change your own progress, or finish the game as the winner
               (resource.data.game in ['sudoku']
