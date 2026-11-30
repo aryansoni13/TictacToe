@@ -1,0 +1,176 @@
+/* ---------- Doodle Guess ---------- */
+.dg-wrap { display: grid; gap: .6rem; max-width: min(520px, max(280px, calc(100dvh - 21rem))); margin: 0 auto; }
+
+/* header: round dots and the countdown ring */
+.dg-head {
+  display: flex; align-items: center; justify-content: space-between; padding: .35rem .45rem .35rem 1rem;
+  background: #fff; border: 2.5px solid var(--ink); border-radius: 999px; box-shadow: 3px 3px 0 var(--ink);
+}
+.dg-rounds { display: grid; gap: .2rem; text-align: left; }
+.dg-rounds small { font-size: .75rem; font-weight: 700; color: var(--pink-deep); }
+.dg-rounds span { display: flex; gap: .3rem; }
+.dg-rounds i { width: .8rem; height: .8rem; background: #fff; border: 2px solid var(--ink); border-radius: 50%; }
+.dg-rounds i.done { background: var(--pink); }
+.dg-rounds i.now { background: #ffd43b; animation: dg-beat 1s ease-in-out infinite; }
+.dg-clock { position: relative; display: grid; place-items: center; width: 2.9rem; height: 2.9rem; }
+.dg-clock svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+.dg-clock circle { fill: none; stroke-width: 5; }
+.dg-clock .track { stroke: #ffe3ee; }
+.dg-clock .fill { stroke: #51cf66; stroke-linecap: round; stroke-dasharray: 113.1; transition: stroke-dashoffset .3s linear, stroke .3s; }
+.dg-clock b { font-size: .95rem; font-variant-numeric: tabular-nums; }
+.dg-clock.hurry .fill { stroke: #ff4f6d; }
+.dg-clock.hurry b { color: #ff4f6d; }
+.dg-clock.hurry { animation: dg-shake .5s ease-in-out infinite; }
+
+/* the two players */
+.dg-players { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+.dg-player {
+  display: flex; align-items: center; gap: .4rem; min-width: 0; padding: .3rem .5rem .3rem .3rem; text-align: left;
+  background: #fff; border: 2.5px solid var(--ink); border-radius: 18px;
+}
+.dg-player.drawing { background: #ffe3ee; }
+.dg-player.guessing { background: #efe4ff; }
+.dg-player.me { box-shadow: 3px 3px 0 var(--pink-deep); }
+.dg-avatar { flex: none; display: grid; place-items: center; width: 2.1rem; height: 2.1rem; font-size: 1.05rem; background: #fff; border: 2px solid var(--ink); border-radius: 50%; }
+.dg-player.drawing .dg-avatar { animation: dg-scribble 1.4s ease-in-out infinite; }
+.dg-name { display: grid; flex: 1; min-width: 0; line-height: 1.1; }
+.dg-name b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .88rem; }
+.dg-name small { font-size: .68rem; font-weight: 600; color: var(--pink-deep); }
+.dg-player em {
+  flex: none; min-width: 2rem; padding: .05rem .45rem; font-style: normal; font-weight: 700; font-size: .9rem; color: #fff; text-align: center;
+  background: var(--pink-deep); border: 2px solid var(--ink); border-radius: 999px; animation: pop .45s ease;
+}
+@keyframes dg-scribble { 0%, 100% { transform: rotate(-8deg); } 50% { transform: rotate(8deg) translateY(-2px); } }
+
+/* the secret word: bouncy pastel letter tiles, dashed blanks for letters not shown yet */
+.dg-word { display: grid; justify-items: center; gap: .25rem; }
+.dg-word small { font-size: .75rem; font-weight: 700; color: var(--pink-deep); }
+.dg-word div { display: flex; flex-wrap: wrap; justify-content: center; gap: .25rem; }
+.dg-word span {
+  --tile: #fff; display: grid; place-items: center; width: 1.75rem; height: 2.05rem; font-weight: 700; font-size: 1.1rem; text-transform: uppercase;
+  background: var(--tile); border: 2.5px solid var(--ink); border-radius: 9px; box-shadow: 2px 2px 0 var(--ink);
+  transform: rotate(calc((var(--i) - 2) * 1.5deg)); animation: dg-tile .45s calc(var(--i) * 40ms) cubic-bezier(.3, 1.6, .5, 1) backwards;
+}
+.dg-word span:nth-child(4n+1) { --tile: #ffe3ee; }
+.dg-word span:nth-child(4n+2) { --tile: #fff3bf; }
+.dg-word span:nth-child(4n+3) { --tile: #e6d4ff; }
+.dg-word span:nth-child(4n+4) { --tile: #d3f9d8; }
+.dg-word span.blank { background: rgba(255, 255, 255, .6); border-style: dashed; box-shadow: none; }
+.dg-word span.gap { width: .6rem; border: 0; background: none; box-shadow: none; }
+@keyframes dg-tile { from { transform: translateY(-12px) scale(.5); opacity: 0; } }
+
+/* the sketchbook: spiral rings on top, dotted paper inside */
+.dg-book {
+  position: relative; padding: 1.15rem clamp(6px, 1.6vw, 10px) clamp(6px, 1.6vw, 10px); margin-top: .4rem;
+  background: linear-gradient(135deg, #8ad7ff, #c79bff 50%, #ff8fb8);
+  border: var(--line); border-radius: 22px; box-shadow: 7px 7px 0 var(--ink);
+}
+.dg-book::before { /* spiral rings */
+  content: ''; position: absolute; top: -.7rem; left: 8%; right: 8%; height: 1.6rem;
+  background: radial-gradient(ellipse 5px 11px at 50% 50%, transparent 0 4px, var(--ink) 4.5px 6.5px, transparent 7px) 0 0 / 22px 100% round no-repeat;
+}
+.dg-paper { position: relative; overflow: hidden; border: 3px solid var(--ink); border-radius: 12px; }
+.dg-canvas {
+  display: block; width: 100%; aspect-ratio: 1; touch-action: none;
+  background: radial-gradient(circle, #f3d5e2 1.2px, transparent 1.6px) 0 0 / 22px 22px, #fffdfb;
+}
+.dg-canvas.can-draw { cursor: crosshair; }
+.dg-pen { /* follows the drawer's line on the guesser's screen */
+  position: absolute; z-index: 2; font-size: 1.5rem; pointer-events: none; transform: translate(-8%, -92%);
+  transition: left .05s linear, top .05s linear; filter: drop-shadow(1px 2px 0 rgba(59, 17, 40, .3));
+}
+.dg-empty { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; font-weight: 700; color: #d9a3bb; pointer-events: none; animation: dg-beat 2s ease-in-out infinite; }
+
+/* overlays on the page: picking a word, and the reveal */
+.dg-over {
+  position: absolute; inset: 0; z-index: 3; display: grid; place-content: center; justify-items: center; gap: .55rem; padding: 1rem;
+  text-align: center; background: rgba(255, 244, 249, .93); animation: toast-in .3s ease;
+}
+.dg-over p { margin: 0; }
+.dg-over small { font-weight: 600; color: var(--pink-deep); }
+.dg-big { font-size: clamp(1.1rem, 4vw, 1.5rem); font-weight: 700; }
+.dg-pencil { font-size: 2.8rem; animation: dg-scribble 1s ease-in-out infinite; }
+.dg-picks { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; margin: .3rem 0; }
+.dg-card {
+  display: grid; gap: .15rem; min-width: 5.6rem; padding: .7rem .8rem .5rem; cursor: pointer; font: inherit;
+  background: #fff; border: var(--line); border-radius: 16px; box-shadow: 4px 4px 0 var(--ink);
+  transform: rotate(var(--r)); transition: transform .15s, box-shadow .15s;
+}
+.dg-card:nth-child(2) { background: #fff3bf; }
+.dg-card:nth-child(3) { background: #e6d4ff; }
+.dg-card b { font-size: 1.05rem; text-transform: capitalize; }
+.dg-card small { color: #f59f00 !important; letter-spacing: .1em; }
+.dg-card:hover { transform: rotate(0) translateY(-4px) scale(1.05); box-shadow: 6px 6px 0 var(--pink-deep); }
+.dg-over.reveal { background: rgba(255, 255, 255, .9); }
+.dg-answer {
+  display: inline-block; margin-left: .2rem; padding: .05rem .6rem; text-transform: uppercase; color: #fff;
+  background: var(--pink-deep); border: 2.5px solid var(--ink); border-radius: 10px; animation: dg-ribbon .5s cubic-bezier(.3, 1.6, .5, 1);
+}
+.dg-final {
+  display: grid; gap: .2rem; margin-top: .3rem !important; padding: .5rem 1rem; font-weight: 700; font-size: 1.15rem;
+  background: #fff; border: var(--line); border-radius: 16px; box-shadow: 4px 4px 0 var(--pink-deep);
+}
+.dg-soon::after { content: ' ⏳'; }
+.dg-confetti { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.dg-confetti i {
+  position: absolute; top: -10%; left: var(--x); width: .55rem; height: .8rem; background: var(--c); border: 1.5px solid var(--ink); border-radius: 2px;
+  animation: dg-fall 2.2s var(--d) ease-in forwards;
+}
+.dg-confetti i:nth-child(3n) { border-radius: 50%; width: .6rem; height: .6rem; }
+@keyframes dg-fall { to { top: 105%; transform: rotate(540deg) translateX(1.5rem); } }
+
+/* the drawer's paint palette */
+.dg-palette {
+  display: grid; gap: .55rem; justify-items: center; padding: .6rem .7rem;
+  background: #fff; border: 2.5px solid var(--ink); border-radius: 22px; box-shadow: 4px 4px 0 var(--ink);
+}
+.dg-colors { display: grid; grid-template-columns: repeat(9, minmax(0, 2rem)); justify-content: center; gap: clamp(.2rem, 1.2vw, .4rem); width: 100%; }
+.dg-colors button {
+  width: 100%; aspect-ratio: 1; padding: 0; cursor: pointer; background: var(--c); border: 2.5px solid var(--ink);
+  border-radius: 50% 50% 46% 54% / 55% 48% 52% 45%; /* a paint blob, not a perfect circle */
+  box-shadow: inset -3px -3px 0 rgba(0, 0, 0, .15), inset 3px 3px 0 rgba(255, 255, 255, .35); transition: transform .15s;
+}
+.dg-colors button:hover { transform: translateY(-2px) rotate(-8deg); }
+.dg-colors button.on { transform: scale(1.1) translateY(-3px); box-shadow: 0 0 0 2.5px #fff, 0 0 0 4.5px var(--ink); }
+.dg-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .35rem; }
+.dg-sep { width: 2px; height: 1.8rem; margin: 0 .15rem; background: #f3c4d7; border-radius: 2px; }
+.dg-size, .dg-tool {
+  display: grid; place-items: center; min-width: 2.4rem; height: 2.4rem; padding: 0 .4rem; cursor: pointer; font: inherit;
+  background: #fff; border: 2.5px solid var(--ink); border-radius: 14px; box-shadow: 2px 2px 0 var(--ink); transition: transform .1s;
+}
+.dg-size i { display: block; border-radius: 50%; border: 1.5px solid var(--ink); }
+.dg-tool { grid-template-rows: auto auto; gap: 0; height: 2.6rem; padding: .1rem .5rem 0; line-height: 1; }
+.dg-tool span { font-size: .95rem; }
+.dg-tool small { font-size: .62rem; font-weight: 700; }
+.dg-size.on, .dg-tool.on { background: var(--pink-soft); transform: translateY(-2px); }
+.dg-size:active, .dg-tool:active { transform: translate(2px, 2px); box-shadow: none; }
+.dg-tool:disabled { opacity: .4; cursor: default; }
+
+/* guessing */
+.dg-guess {
+  display: flex; align-items: center; gap: .4rem; padding: .3rem .3rem .3rem .8rem;
+  background: #fff; border: 2.5px solid var(--ink); border-radius: 999px; box-shadow: 4px 4px 0 #c79bff;
+}
+.dg-guess input { flex: 1; min-width: 0; padding: .35rem 0; font: inherit; font-weight: 600; background: none; border: 0; box-shadow: none; outline: none; }
+.dg-guess .btn { padding: .45rem 1rem; border-radius: 999px; box-shadow: 2px 2px 0 var(--ink); }
+.dg-guess.nope { animation: dg-nope .4s ease; }
+@keyframes dg-nope { 20%, 60% { transform: translateX(-7px); } 40%, 80% { transform: translateX(7px); } }
+.dg-hint { justify-self: center; margin: 0; padding: .25rem .9rem; font-weight: 700; color: #fff; background: #ff922b; border: 2px solid var(--ink); border-radius: 999px; animation: pop .35s ease; }
+.dg-feed { display: flex; gap: .35rem; margin: 0; padding: .1rem .1rem .4rem; overflow-x: auto; list-style: none; }
+.dg-feed li {
+  flex: none; padding: .15rem .65rem; font-size: .8rem; font-weight: 600;
+  background: #fff; border: 2px solid var(--ink); border-radius: 14px 14px 14px 4px; animation: pop .3s ease;
+}
+.dg-feed li.ok { background: #c3f5d0; }
+
+@media (max-width: 719px) {
+  .dg-wrap { max-width: min(400px, max(280px, calc(100dvh - 23rem))); }
+  .dg-book { border-radius: 18px; box-shadow: 5px 5px 0 var(--ink); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dg-wrap *, .dg-wrap *::before, .dg-wrap *::after { animation: none !important; }
+}
+
+@keyframes dg-beat { 0%, 100% { transform: scale(.85); } 50% { transform: scale(1.05); } }
+@keyframes dg-shake { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-7deg); } 75% { transform: rotate(7deg); } }
+@keyframes dg-ribbon { from { transform: scale(.4) rotate(-8deg); opacity: 0; } }

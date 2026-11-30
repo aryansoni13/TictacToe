@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import './chess.css';
 
 // Full chess rules: check, checkmate, stalemate, castling, en passant, promotion, the 50-move rule and
 // "not enough pieces to mate". The board is a flat list of 64 squares (Firestore can't store nested arrays):

@@ -1,0 +1,24 @@
+/* ---------- Sudoku ---------- */
+.sudoku {
+  display: grid; grid-template-columns: repeat(9, 1fr); max-width: min(100%, 440px); margin: .6rem auto; overflow: hidden;
+  background: var(--paper); border: var(--line); border-radius: 14px; box-shadow: var(--pop);
+}
+.sudoku.idle { opacity: .6; }
+.sd {
+  min-width: 0; aspect-ratio: 1; padding: 0; cursor: pointer; font: inherit; font-size: 1.1rem; font-weight: 600;
+  color: var(--pink-deep); background: var(--paper); border: 0;
+  border-right: 1px solid var(--pink-soft); border-bottom: 1px solid var(--pink-soft);
+}
+.sd:nth-child(9n) { border-right: 0; }
+.sd:nth-child(n+73) { border-bottom: 0; }
+.sd.rb { border-right: 3px solid var(--ink); }
+.sd.bb { border-bottom: 3px solid var(--ink); }
+.sd.given { color: var(--ink); background: #ffeef5; font-weight: 700; }
+.sd.sel { background: var(--lilac); }
+.sd.bad { color: #b3123f; background: #ffd0dc; }
+.numpad { display: grid; grid-template-columns: repeat(5, 1fr); gap: .4rem; max-width: min(100%, 440px); margin: .8rem auto 0; }
+.numpad .btn { padding: .45rem 0; box-shadow: 2px 2px 0 var(--ink); }
+
+@media (max-width: 380px) {
+  .sd { font-size: .95rem; }
+}

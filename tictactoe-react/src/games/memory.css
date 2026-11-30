@@ -1,0 +1,6 @@
+/* ---------- Memory Match ---------- */
+.board.mem { grid-template-columns: repeat(4, 1fr); }
+.mem-card { padding: 0; font: inherit; font-size: clamp(1.5rem, 7vw, 2.2rem); font-weight: 700; color: var(--pink-deep); background: var(--pink-soft); }
+.mem-card.up { background: var(--paper); }
+.mem-card.win { background: var(--pink); }
+.subscore { margin: .8rem 0 0; font-weight: 600; }

@@ -1,7 +1,7 @@
 import { Component } from 'react';
 import { createRoot } from 'react-dom/client';
+import './styles.css'; // shared styles first, so each game's own CSS (loaded with the game) can build on them
 import App from './App.jsx';
-import './styles.css';
 
 // If something unexpected breaks the screen, show a message and a reload button instead of a blank page.
 class Boundary extends Component {

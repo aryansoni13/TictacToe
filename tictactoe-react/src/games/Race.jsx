@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import './race.css';
 
 // Shared by the "race" games (Sudoku, Sliding puzzle): both players solve the same puzzle on their own
 // board, and only a progress number is shared through the room. First to finish wins.

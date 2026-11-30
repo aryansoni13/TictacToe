@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import './sudoku.css';
 import { RaceBars, useRaceReport } from './Race.jsx';
 
 const shuffle = (a) => {

@@ -9,7 +9,7 @@ service cloud.firestore {
 
     // A room is a game between two signed-in players. `uids` lists who is in it.
     // A room starts with no game (game == null) and the players choose one inside it.
-    // Turn games (ttt, memory, photo, chess) alternate moves. Race games (sudoku) let both players solve at once.
+    // Turn games (ttt, memory, photo, chess) alternate moves. In doodle one player draws while the other guesses. Race games (sudoku) let both players solve at once.
     match /rooms/{code} {
       allow get: if request.auth != null;                         // anyone signed in can look a room up by its code
       allow list: if request.auth != null && request.auth.uid in resource.data.uids;  // but can only list their own
@@ -38,7 +38,7 @@ service cloud.firestore {
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['invite'])
           && (request.resource.data.invite == null
               || (request.resource.data.invite.by.uid == request.auth.uid
-                  && request.resource.data.invite.game in ['ttt', 'photo', 'memory', 'sudoku', 'chess'])))
+                  && request.resource.data.invite.game in ['ttt', 'photo', 'memory', 'sudoku', 'chess', 'doodle'])))
         ||
         // accept the OTHER player's invite: this is the only way a game starts or is switched, so nobody can
         // force a game on the other. Only the game and its fresh state change, never the seats or the score.
@@ -99,6 +99,10 @@ service cloud.firestore {
                 && request.resource.data.drawOffer == null
                 && request.resource.data.over == true
                 && request.resource.data.winner == 'draw')
+              ||
+              // doodle guess: one player draws while the other guesses, so both may update the game at the same time
+              (resource.data.game == 'doodle'
+                && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['state', 'turn', 'over', 'winner', 'score']))
               ||
               // race games: you may only change your own progress, or finish the game as the winner
               (resource.data.game in ['sudoku']

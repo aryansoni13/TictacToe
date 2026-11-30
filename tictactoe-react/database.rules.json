@@ -16,6 +16,12 @@
           ".validate": "newData.hasChildren(['uid', 'text', 'at']) && newData.child('uid').val() === auth.uid && newData.child('text').isString() && newData.child('text').val().length > 0 && newData.child('text').val().length <= 200 && newData.child('at').isNumber()"
         }
       }
+    },
+    "doodles": {
+      "$code": {
+        ".read": "auth != null && (root.child('members').child($code).child('X').val() === auth.uid || root.child('members').child($code).child('O').val() === auth.uid)",
+        ".write": "auth != null && (root.child('members').child($code).child('X').val() === auth.uid || root.child('members').child($code).child('O').val() === auth.uid)"
+      }
     }
   }
 }

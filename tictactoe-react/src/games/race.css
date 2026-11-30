@@ -1,0 +1,10 @@
+/* ---------- race games: progress bars ---------- */
+.race { display: grid; gap: .4rem; margin: .2rem 0 .8rem; }
+.race-row { display: grid; grid-template-columns: 6rem 1fr 2.8rem; align-items: center; gap: .5rem; font-size: .85rem; text-align: left; }
+.race-row span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.race-track { height: .9rem; overflow: hidden; background: var(--paper); border: 2px solid var(--ink); border-radius: 999px; }
+.race-track i { display: block; height: 100%; background: var(--pink); transition: width .3s; }
+
+@media (max-width: 380px) {
+  .race-row { grid-template-columns: 4.5rem 1fr 2.4rem; }
+}
