@@ -8,6 +8,10 @@
 .jig-X .jig-edge { stroke: var(--pink-deep); stroke-width: .6; }
 .jig-O .jig-edge { stroke: var(--ink); stroke-width: .6; }
 .jig-loose { cursor: grab; }
+/* not my turn: glide between the other player's updates */
+.jigsaw.idle .jig-loose { transition: transform .08s linear; }
 .jig-set { pointer-events: none; }
+.jig-done { animation: jig-done 1.2s ease-in both; } /* the whole picture fades in over the cut lines */
+@keyframes jig-done { from { opacity: 0; } }
 .photo-setup { display: grid; gap: .8rem; justify-items: center; }
 .photo-upload { cursor: pointer; padding: .6rem 1rem; font-weight: 700; background: var(--pink-soft); border: var(--line); border-radius: 14px; box-shadow: var(--pop); }
